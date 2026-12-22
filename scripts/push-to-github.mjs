@@ -25,10 +25,10 @@ const API = 'https://api.github.com';
 const IGNORED_DIRS = new Set([
   'node_modules', 'dist', '.git', '.polydev', '.gradle', 'build', 'out',
   'gen', 'captures', '.externalNativeBuild', '.cxx', 'libs',
-  'capacitor-cordova-android-plugins', 'public',
+  'capacitor-cordova-android-plugins', 'public', '.base',
 ]);
 const IGNORED_FILES = new Set([
-  'local.properties', 'package-lock.json', '*.log', '*.apk', '*.aab',
+  'local.properties', '*.log', '*.apk', '*.aab',
   '*.jks', '*.keystore', '*.iml',
 ]);
 
@@ -88,14 +88,23 @@ async function main() {
   let n = 0;
   for (const f of files) {
     const content = readFileSync(f.abs).toString('base64');
-    const body = JSON.stringify({ message: `Add ${f.rel}`, content });
+    const path = `/repos/${REPO}/contents/${f.rel}`;
+    // If the file already exists, the Contents API requires its sha to update.
+    let sha = null;
     try {
-      await api(`/repos/${REPO}/contents/${f.rel}`, {
-        method: 'PUT',
-        body,
-      });
+      const existing = await api(path);
+      sha = existing.sha;
+    } catch {
+      /* file does not exist yet -> create new */
+    }
+    const body = JSON.stringify({
+      message: sha ? `Update ${f.rel}` : `Add ${f.rel}`,
+      content,
+      ...(sha ? { sha } : {}),
+    });
+    try {
+      await api(path, { method: 'PUT', body });
     } catch (e) {
-      // File may already exist -> try update path (same endpoint works).
       console.error(`  failed: ${f.rel} -> ${e.message}`);
       process.exit(1);
     }
