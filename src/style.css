@@ -1,0 +1,228 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0e0f1e;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+canvas {
+  display: block;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.level-badge {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(20, 22, 44, 0.82);
+  border: 1px solid rgba(120, 130, 200, 0.35);
+  backdrop-filter: blur(6px);
+  color: #e6e8ff;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.level-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #8a90c0;
+}
+
+.level-num {
+  font-size: 20px;
+  color: #7db4ff;
+}
+
+.level-sep,
+.level-total {
+  font-size: 14px;
+  color: #8a90c0;
+}
+
+/* ---------- D-pad ---------- */
+.dpad {
+  position: fixed;
+  left: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 168px;
+  height: 168px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.dpad-btn {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(30, 34, 62, 0.85);
+  border: 1px solid rgba(130, 140, 210, 0.35);
+  color: #aeb6ff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.08s ease, background 0.08s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dpad-btn:active {
+  transform: scale(0.92);
+  background: rgba(70, 80, 150, 0.95);
+}
+
+.dpad-btn.up {
+  top: 0;
+  left: 52px;
+}
+.dpad-btn.down {
+  bottom: 0;
+  left: 52px;
+}
+.dpad-btn.left {
+  top: 52px;
+  left: 0;
+}
+.dpad-btn.right {
+  top: 52px;
+  right: 0;
+}
+
+/* ---------- Restart ---------- */
+.restart-btn {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(30, 34, 62, 0.85);
+  border: 1px solid rgba(130, 140, 210, 0.35);
+  color: #aeb6ff;
+  font-size: 28px;
+  cursor: pointer;
+  z-index: 20;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.restart-btn:active {
+  transform: scale(0.92) rotate(-180deg);
+  background: rgba(70, 80, 150, 0.95);
+}
+
+/* ---------- Win overlay ---------- */
+.win-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 9, 20, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 30;
+  pointer-events: auto;
+  animation: fadeIn 0.25s ease;
+}
+
+.win-overlay.hidden {
+  display: none;
+}
+
+.win-card {
+  background: linear-gradient(160deg, #23264a, #161830);
+  border: 1px solid rgba(130, 140, 210, 0.4);
+  border-radius: 24px;
+  padding: 32px 36px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  max-width: 320px;
+  width: calc(100% - 48px);
+  animation: popIn 0.3s ease;
+}
+
+.win-emoji {
+  font-size: 52px;
+  margin-bottom: 8px;
+}
+
+.win-card h2 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 24px;
+}
+
+.win-card p {
+  margin: 0 0 22px;
+  color: #9aa0cc;
+  font-size: 14px;
+}
+
+.win-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: rgba(60, 66, 120, 0.5);
+  color: #d6daff;
+  border: 1px solid rgba(130, 140, 210, 0.3);
+  transition: transform 0.08s ease, filter 0.08s ease;
+}
+
+.win-btn:last-child {
+  margin-bottom: 0;
+}
+
+.win-btn:active {
+  transform: scale(0.97);
+}
+
+.win-btn.primary {
+  background: linear-gradient(135deg, #4f9dff, #6a5cff);
+  color: #fff;
+  border: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
