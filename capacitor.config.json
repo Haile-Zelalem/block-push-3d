@@ -1,0 +1,8 @@
+{
+  "appId": "com.blockpush.game",
+  "appName": "Block Push 3D",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
