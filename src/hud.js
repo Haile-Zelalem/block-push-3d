@@ -1,62 +1,59 @@
-// HUD: level counter badge + win overlay (next / replay).
+// Heads-up display: crosshair, health bar, kill counter, and the
+// win/lose overlay.
 
 export function createHUD() {
   const el = document.createElement('div');
   el.className = 'hud';
   el.innerHTML = `
-    <div class="level-badge">
-      <span class="level-label">Level</span>
-      <span class="level-num" id="level-num">1</span>
-      <span class="level-sep">/</span>
-      <span class="level-total" id="level-total">1</span>
+    <div class="crosshair">+</div>
+    <div class="health-wrap">
+      <div class="health-label">HP</div>
+      <div class="health-bar"><div class="health-fill"></div></div>
     </div>
-    <div class="win-overlay hidden" id="win-overlay">
-      <div class="win-card">
-        <div class="win-emoji">🎉</div>
-        <h2 id="win-title">Level Complete!</h2>
-        <p id="win-sub">Nice work!</p>
-        <button class="win-btn primary" id="next-btn">Next Level →</button>
-        <button class="win-btn" id="replay-btn">Replay ↻</button>
-      </div>
+    <div class="score">Kills <span class="score-num">0</span>/8</div>
+    <div class="overlay" style="display:none">
+      <div class="overlay-title"></div>
+      <div class="overlay-sub"></div>
+      <button class="overlay-btn">Play Again</button>
     </div>
   `;
   document.body.appendChild(el);
 
-  const num = el.querySelector('#level-num');
-  const total = el.querySelector('#level-total');
-  const overlay = el.querySelector('#win-overlay');
-  const title = el.querySelector('#win-title');
-  const sub = el.querySelector('#win-sub');
-  const nextBtn = el.querySelector('#next-btn');
-  const replayBtn = el.querySelector('#replay-btn');
+  const fill = el.querySelector('.health-fill');
+  const scoreNum = el.querySelector('.score-num');
+  const overlay = el.querySelector('.overlay');
+  const title = el.querySelector('.overlay-title');
+  const sub = el.querySelector('.overlay-sub');
+  const btn = el.querySelector('.overlay-btn');
 
-  const handlers = { next: null, replay: null };
-
-  nextBtn.addEventListener('click', () => handlers.next && handlers.next());
-  replayBtn.addEventListener('click', () => handlers.replay && handlers.replay());
+  let onRestart = null;
+  btn.addEventListener('click', () => onRestart && onRestart());
 
   return {
-    setLevel(index, count) {
-      num.textContent = index + 1;
-      total.textContent = count;
+    updateHealth(h) {
+      fill.style.width = `${h}%`;
+      fill.style.background = h > 50 ? '#3ddc5a' : h > 25 ? '#f0b429' : '#e5484d';
     },
-    showWin(isLast) {
-      overlay.classList.remove('hidden');
-      if (isLast) {
-        title.textContent = 'You Win!';
-        sub.textContent = 'You cleared every level. Amazing!';
-        nextBtn.textContent = 'Play Again ↻';
-        nextBtn.className = 'win-btn primary';
-      } else {
-        title.textContent = 'Level Complete!';
-        sub.textContent = 'Nice work!';
-        nextBtn.textContent = 'Next Level →';
-      }
+    updateScore(s) {
+      scoreNum.textContent = s;
     },
-    hideWin() {
-      overlay.classList.add('hidden');
+    showWin() {
+      title.textContent = '🏆 Victory!';
+      sub.textContent = 'All enemies eliminated.';
+      overlay.style.display = 'flex';
     },
-    onNext(fn) { handlers.next = fn; },
-    onReplay(fn) { handlers.replay = fn; },
+    showLose() {
+      title.textContent = '💀 You Died';
+      sub.textContent = 'The enemies overwhelmed you.';
+      overlay.style.display = 'flex';
+    },
+    reset() {
+      overlay.style.display = 'none';
+      this.updateHealth(100);
+      this.updateScore(0);
+    },
+    onRestart(fn) {
+      onRestart = fn;
+    },
   };
 }
