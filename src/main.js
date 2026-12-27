@@ -5,14 +5,14 @@ import { createInput } from './input.js';
 import { createHUD } from './hud.js';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0e0f1e);
-scene.fog = new THREE.Fog(0x0e0f1e, 18, 42);
+scene.background = new THREE.Color(0x87b5e8);
+scene.fog = new THREE.Fog(0x87b5e8, 60, 170);
 
 const camera = new THREE.PerspectiveCamera(
-  55,
+  70,
   window.innerWidth / window.innerHeight,
   0.1,
-  100,
+  400,
 );
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -22,35 +22,15 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 // Lighting: one directional + one ambient is enough for mobile GPUs.
-const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-sun.position.set(6, 12, 4);
+const sun = new THREE.DirectionalLight(0xfff4d6, 1.6);
+sun.position.set(40, 60, 30);
 scene.add(sun);
-scene.add(new THREE.AmbientLight(0x8a8ab0, 0.9));
-
-// A soft fill light from the opposite side for nicer shading.
-const fill = new THREE.DirectionalLight(0x6a7aff, 0.7);
-fill.position.set(-6, 4, -6);
-scene.add(fill);
+scene.add(new THREE.AmbientLight(0xb0c4de, 0.7));
 
 const hud = createHUD();
-const game = new Game(scene, hud);
-
 const input = createInput();
-input.onMove((dir) => game.requestMove(dir));
-input.onRestart(() => game.restart());
-hud.onNext(() => game.nextLevel());
-hud.onReplay(() => game.restart());
-
-function placeCamera() {
-  const w = game.width;
-  const h = game.height;
-  const cx = (w - 1) / 2;
-  const cz = (h - 1) / 2;
-  const dist = Math.max(w, h) * 1.9;
-  camera.position.set(cx, dist * 0.85, cz + dist * 0.85);
-  camera.lookAt(cx, 0, cz);
-}
-placeCamera();
+const game = new Game(scene, camera, hud);
+hud.onRestart(() => game.restart());
 
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -65,7 +45,7 @@ function animate(now) {
   const dt = Math.min((now - lastTime) / 1000, 1 / 20);
   lastTime = now;
 
-  game.update(dt);
+  game.update(dt, input);
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
