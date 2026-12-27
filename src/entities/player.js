@@ -1,57 +1,62 @@
 import * as THREE from 'three';
 
-// The player character — a friendly glowing sphere with eyes.
-// It owns its own Object3D and exposes a simple cell-based API.
+// First-person controller. Moves the camera on the ground plane and
+// rotates it via yaw/pitch. Movement input is the joystick vector.
 export class Player {
-  constructor(scene) {
-    const group = new THREE.Group();
+  constructor(camera, bounds) {
+    this.camera = camera;
+    this.bounds = bounds; // { minX, maxX, minZ, maxZ }
+    this.position = new THREE.Vector3(0, 0, 0);
+    this.yaw = 0;
+    this.pitch = 0;
+    this.speed = 8;
+    this.eyeHeight = 1.7;
+    this.health = 100;
+    this.updateCamera();
+  }
 
-    const body = new THREE.Mesh(
-      new THREE.SphereGeometry(0.46, 28, 20),
-      new THREE.MeshStandardMaterial({
-        color: 0x5aa9ff,
-        roughness: 0.25,
-        metalness: 0.35,
-        emissive: 0x0d2a55,
-        emissiveIntensity: 0.5,
-      }),
+  // dx/dy are pixel deltas from the look zone.
+  rotate(dx, dy) {
+    this.yaw -= dx * 0.0032;
+    this.pitch -= dy * 0.0032;
+    this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch));
+    this.updateCamera();
+  }
+
+  update(dt, move) {
+    // Forward is -Z when yaw = 0; rotate by yaw.
+    const forward = new THREE.Vector3(
+      -Math.sin(this.yaw),
+      0,
+      -Math.cos(this.yaw),
     );
-    body.position.y = 0.46;
-    group.add(body);
-
-    // Two simple eyes so the character reads as a "person".
-    const eyeMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.2,
-    });
-    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e });
-    for (const side of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), eyeMat);
-      eye.position.set(side * 0.18, 0.52, 0.34);
-      group.add(eye);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), pupilMat);
-      pupil.position.set(side * 0.18, 0.5, 0.43);
-      group.add(pupil);
+    const right = new THREE.Vector3(
+      Math.cos(this.yaw),
+      0,
+      -Math.sin(this.yaw),
+    );
+    const vel = new THREE.Vector3();
+    vel.addScaledVector(forward, -move.z);
+    vel.addScaledVector(right, move.x);
+    if (vel.lengthSq() > 0) {
+      vel.normalize().multiplyScalar(this.speed * dt);
     }
-
-    this.mesh = group;
-    this.mesh.position.y = 0;
-    scene.add(this.mesh);
-
-    this.col = 0;
-    this.row = 0;
+    this.position.add(vel);
+    // Clamp to world bounds.
+    this.position.x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, this.position.x));
+    this.position.z = Math.max(this.bounds.minZ, Math.min(this.bounds.maxZ, this.position.z));
+    this.updateCamera();
   }
 
-  setCell(col, row) {
-    this.col = col;
-    this.row = row;
-    this.mesh.position.x = col;
-    this.mesh.position.z = row;
-    this.mesh.rotation.y = 0;
+  updateCamera() {
+    this.camera.position.copy(this.position);
+    this.camera.position.y += this.eyeHeight;
+    this.camera.rotation.order = 'YXZ';
+    this.camera.rotation.y = this.yaw;
+    this.camera.rotation.x = this.pitch;
   }
 
-  // Small idle bob so the character feels alive.
-  idle(time) {
-    this.mesh.position.y = Math.abs(Math.sin(time * 3)) * 0.06;
+  takeDamage(n) {
+    this.health = Math.max(0, this.health - n);
   }
 }
